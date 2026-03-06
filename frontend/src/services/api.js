@@ -2,7 +2,7 @@ import axios from 'axios';
 import { stackClientApp } from './client';
 
 const api = axios.create({
-  baseURL: 'http://localhost:3001/api',
+  baseURL: `${import.meta.env.VITE_API_URL}/api` || 'http://localhost:3001/api',
 });
 
 // Interceptor to add access token to requests
