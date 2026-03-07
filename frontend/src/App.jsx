@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import { StackProvider, StackHandler } from "@stackframe/react";
-import { HashRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import ModelSetup from './pages/ModelSetup';

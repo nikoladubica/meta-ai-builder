@@ -52,7 +52,32 @@ const ModelSetup = () => {
   };
 
   if (!user) return <div className="card glass animate-fade">Please sign in to configure AI settings.</div>;
-  if (loading) return <div>Loading settings...</div>;
+  if (loading) return (
+    <div className="card glass animate-fade" style={{ 
+      display: 'flex', 
+      flexDirection: 'column', 
+      alignItems: 'center', 
+      justifyContent: 'center', 
+      padding: '4rem 2rem',
+      textAlign: 'center',
+      gap: '1.5rem'
+    }}>
+      <div style={{ 
+        width: '60px', 
+        height: '60px', 
+        border: '4px solid var(--border)', 
+        borderTop: '4px solid var(--primary)', 
+        borderRadius: '50%',
+        animation: 'spin 1s linear infinite'
+      }}></div>
+      <div>
+        <h2 style={{ marginBottom: '0.5rem' }}>Engineered to Order...</h2>
+        <p style={{ maxWidth: '400px', margin: '0 auto', color: 'var(--text-muted)' }}>
+          Please wait, loading is slower since our free hosting needs some time to get started.
+        </p>
+      </div>
+    </div>
+  );
 
   return (
     <div className="animate-fade">
