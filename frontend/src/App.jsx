@@ -1,10 +1,9 @@
 import React, { Suspense } from 'react';
 import { StackProvider, StackHandler } from "@stackframe/react";
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import ModelSetup from './pages/ModelSetup';
-import Login from './pages/Login';
 import { stackClientApp } from './services/client';
 import { TooltipProvider } from "@radix-ui/react-tooltip";
 import './index.css';
@@ -12,25 +11,30 @@ import './index.css';
 function App() {
   return (
     <Suspense fallback={null}>
-      <Router>
+      <StackProvider app={stackClientApp}>   {/* ✅ moved outside Router */}
         <TooltipProvider>
-          <StackProvider app={stackClientApp}>
-            <div className="app-container">
-              <Navbar />
-              <main className="container animate-fade">
-                <Routes>
-                  {/* <Route path="/login" element={<Login />} /> */}
-                  <Route path="/handler/*" element={<StackHandler fullPage />} />
-                  <Route path="/" element={<Home />} />
-                  <Route path="/setup" element={<ModelSetup />} />
-                  {/* Fallback */}
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-              </main>
-            </div>
-          </StackProvider>
+          <Router>
+            <Routes>
+              {/* ✅ handler is outside the app layout */}
+              <Route path="/handler/*" element={<StackHandler fullPage />} />
+
+              {/* All other routes get the normal layout */}
+              <Route path="/*" element={
+                <div className="app-container">
+                  <Navbar />
+                  <main className="container animate-fade">
+                    <Routes>
+                      <Route path="/" element={<Home />} />
+                      <Route path="/setup" element={<ModelSetup />} />
+                      <Route path="*" element={<Navigate to="/" replace />} />
+                    </Routes>
+                  </main>
+                </div>
+              } />
+            </Routes>
+          </Router>
         </TooltipProvider>
-      </Router>
+      </StackProvider>
     </Suspense>
   );
 }
