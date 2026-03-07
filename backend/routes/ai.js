@@ -2,13 +2,15 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
 const { generateContent } = require('../services/aiService');
-const authMiddleware = require('../middleware/authMiddleware');
 const { encrypt } = require('../utils/encryption');
 
+// Placeholder for global user
+const GLOBAL_USER_ID = 1;
+
 // Get/Update AI Settings
-router.get('/settings', authMiddleware, async (req, res) => {
+router.get('/settings', async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT provider, model, api_key_encrypted FROM user_ai_settings WHERE user_id = ?', [req.user.id]);
+    const [rows] = await pool.query('SELECT provider, model, api_key_encrypted FROM user_ai_settings WHERE user_id = ?', [GLOBAL_USER_ID]);
     if (rows.length === 0) return res.json({});
     // We don't return the encrypted key for security
     const result = { ...rows[0], has_api_key: !!rows[0].api_key_encrypted };
@@ -19,21 +21,21 @@ router.get('/settings', authMiddleware, async (req, res) => {
   }
 });
 
-router.post('/settings', authMiddleware, async (req, res) => {
+router.post('/settings', async (req, res) => {
   const { provider, model, api_key } = req.body;
   const encryptedKey = api_key ? encrypt(api_key) : null;
 
   try {
-    const [rows] = await pool.query('SELECT id FROM user_ai_settings WHERE user_id = ?', [req.user.id]);
+    const [rows] = await pool.query('SELECT user_id FROM user_ai_settings WHERE user_id = ?', [GLOBAL_USER_ID]);
     if (rows.length > 0) {
       await pool.query(
         'UPDATE user_ai_settings SET provider = ?, model = ?, api_key_encrypted = COALESCE(?, api_key_encrypted) WHERE user_id = ?',
-        [provider, model, encryptedKey, req.user.id]
+        [provider, model, encryptedKey, GLOBAL_USER_ID]
       );
     } else {
       await pool.query(
         'INSERT INTO user_ai_settings (user_id, provider, model, api_key_encrypted) VALUES (?, ?, ?, ?)',
-        [req.user.id, provider, model, encryptedKey]
+        [GLOBAL_USER_ID, provider, model, encryptedKey]
       );
     }
     res.json({ success: true });
@@ -43,12 +45,12 @@ router.post('/settings', authMiddleware, async (req, res) => {
 });
 
 // Generate Content
-router.post('/generate', authMiddleware, async (req, res) => {
+router.post('/generate', async (req, res) => {
   const { page_description } = req.body;
 
   try {
     // Get user settings
-    const [settings] = await pool.query('SELECT * FROM user_ai_settings WHERE user_id = ?', [req.user.id]);
+    const [settings] = await pool.query('SELECT * FROM user_ai_settings WHERE user_id = ?', [GLOBAL_USER_ID]);
     if (settings.length === 0) {
       return res.status(400).json({ error: 'AI settings not configured. Please setup your API key.' });
     }
@@ -59,7 +61,7 @@ router.post('/generate', authMiddleware, async (req, res) => {
     // Save generation to history
     await pool.query(
       'INSERT INTO generations (user_id, page_context_text, meta_title, meta_description, h1, body_md) VALUES (?, ?, ?, ?, ?, ?)',
-      [req.user.id, page_description, generated.meta_title, generated.meta_description, generated.h1, generated.body_md]
+      [GLOBAL_USER_ID, page_description, generated.meta_title, generated.meta_description, generated.h1, generated.body_md]
     );
 
     res.json(generated);

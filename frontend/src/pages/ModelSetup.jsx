@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { aiService } from '../services/api';
-import { useUser } from '@stackframe/react';
 
 const ModelSetup = () => {
-  const user = useUser();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [settings, setSettings] = useState({
@@ -14,21 +12,19 @@ const ModelSetup = () => {
   const [hasExistingKey, setHasExistingKey] = useState(false);
 
   useEffect(() => {
-    if (user?.id) {
-      aiService.getSettings()
-        .then(res => {
-          if (res.data.provider) {
-            setSettings(prev => ({ ...prev, provider: res.data.provider, model: res.data.model }));
-            setHasExistingKey(res.data.has_api_key);
-          }
-          setLoading(false);
-        })
-        .catch(err => {
-          console.error(err);
-          setLoading(false);
-        });
-    }
-  }, [user?.id]);
+    aiService.getSettings()
+      .then(res => {
+        if (res.data.provider) {
+          setSettings(prev => ({ ...prev, provider: res.data.provider, model: res.data.model }));
+          setHasExistingKey(res.data.has_api_key);
+        }
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, []);
 
   const providers = {
     openai: ['gpt-4o', 'gpt-4.5', 'gpt-4-turbo'],
@@ -43,7 +39,7 @@ const ModelSetup = () => {
       await aiService.saveSettings(settings);
       alert('Settings saved successfully!');
       setHasExistingKey(true);
-      setSettings({ ...settings, api_key: '' }); // Clear key field after save
+      setSettings(prev => ({ ...prev, api_key: '' })); // Clear key field after save
     } catch (err) {
       alert('Error saving settings: ' + err.message);
     } finally {
@@ -51,7 +47,6 @@ const ModelSetup = () => {
     }
   };
 
-  if (!user) return <div className="card glass animate-fade">Please sign in to configure AI settings.</div>;
   if (loading) return (
     <div className="card glass animate-fade" style={{ 
       display: 'flex', 

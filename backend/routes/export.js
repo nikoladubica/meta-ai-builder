@@ -1,15 +1,17 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
-const authMiddleware = require('../middleware/authMiddleware');
 const { exportToXLSX, exportToCSV } = require('../services/exportService');
 
-router.post('/', authMiddleware, async (req, res) => {
+// Placeholder for global user
+const GLOBAL_USER_ID = 1;
+
+router.post('/', async (req, res) => {
   const { format, ids } = req.body; // ids is optional for bulk or single export
 
   try {
     let query = 'SELECT meta_title, meta_description, h1, body_md, created_at FROM generations WHERE user_id = ?';
-    let params = [req.user.id];
+    let params = [GLOBAL_USER_ID];
 
     if (ids && ids.length > 0) {
       query += ' AND id IN (?)';

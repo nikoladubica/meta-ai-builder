@@ -1,19 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { aiService, exportService } from '../services/api';
-import { useUser } from '@stackframe/react';
 import { Download, Loader2, Sparkles, FileText, Layout, Type } from 'lucide-react';
 
 const Home = () => {
-  const user = useUser();
   const [description, setDescription] = useState('');
   const [generating, setGenerating] = useState(false);
   const [result, setResult] = useState(null);
-
-  useEffect(() => {
-    if (user?.id) {
-      console.log("Logged in user:", user.id);
-    }
-  }, [user?.id]);
 
   const handleGenerate = async (e) => {
     e.preventDefault();
@@ -44,14 +36,6 @@ const Home = () => {
       alert('Export failed');
     }
   };
-
-  if (!user) return (
-    <div style={{ textAlign: 'center', marginTop: '5rem' }}>
-      <h1>AI Meta Generator</h1>
-      <p>Generate premium SEO metadata and content using the latest AI models.</p>
-      <button className="primary" onClick={() => window.location.href = '/handler/login'}>Get Started for Free</button>
-    </div>
-  );
 
   return (
     <div className="animate-fade">
