@@ -20,7 +20,7 @@ function App() {
               <main className="container animate-fade">
                 <Routes>
                   {/* <Route path="/login" element={<Login />} /> */}
-                  <Route path="/handler/*" element={<StackHandler />} />
+                  <Route path="/handler/*" element={<StackHandler fullPage />} />
                   <Route path="/" element={<Home />} />
                   <Route path="/setup" element={<ModelSetup />} />
                   {/* Fallback */}
