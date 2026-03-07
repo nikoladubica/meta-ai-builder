@@ -5,5 +5,6 @@ export const stackClientApp = new StackClientApp({
     projectId: import.meta.env.VITE_STACK_PROJECT_ID,
     publishableClientKey: import.meta.env.VITE_STACK_PUBLISHABLE_CLIENT_KEY,
     tokenStore: "cookie",
+    baseUrl: "https://meta-ai-builder.vercel.app",
     // redirectMethod: { useNavigate }, // Optional: only if using react-router-dom
 });
